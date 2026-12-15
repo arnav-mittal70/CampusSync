@@ -1,4 +1,6 @@
 import os
+import tempfile
+
 from flask import Flask, render_template
 from config import config_by_name
 from app.extensions import db, login_manager, csrf
@@ -9,15 +11,31 @@ def create_app(config_name: str | None = None) -> Flask:
     if config_name is None:
         config_name = os.environ.get("FLASK_ENV", "default")
 
-    app = Flask(__name__, instance_relative_config=True)
+    # Vercel has a read-only application filesystem.
+    # Use /tmp for writable instance files on Vercel.
+    if os.environ.get("VERCEL") == "1":
+        app = Flask(
+            __name__,
+            instance_path=os.path.join(tempfile.gettempdir(), "campussync_instance"),
+            instance_relative_config=True,
+        )
+    else:
+        app = Flask(__name__, instance_relative_config=True)
+
     selected_cfg = config_by_name.get(config_name, config_by_name["default"])
+
     if hasattr(selected_cfg, "validate"):
         selected_cfg.validate()
+
     app.config.from_object(selected_cfg)
 
     os.makedirs(app.instance_path, exist_ok=True)
+
+    upload_folder = app.config["UPLOAD_FOLDER"]
+    os.makedirs(upload_folder, exist_ok=True)
+
     for sub in ("banners", "avatars", "qr"):
-        os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], sub), exist_ok=True)
+        os.makedirs(os.path.join(upload_folder, sub), exist_ok=True)
 
     # Initialize extensions
     db.init_app(app)
@@ -35,16 +53,19 @@ def create_app(config_name: str | None = None) -> Flask:
 
         unread_count = 0
         recent_notifications = []
+
         if current_user.is_authenticated:
             unread_count = Notification.query.filter_by(
                 user_id=current_user.id, is_read=False
             ).count()
+
             recent_notifications = (
                 Notification.query.filter_by(user_id=current_user.id)
                 .order_by(Notification.created_at.desc())
                 .limit(5)
                 .all()
             )
+
         return {
             "unread_notifications_count": unread_count,
             "recent_notifications": recent_notifications,
@@ -77,11 +98,10 @@ def create_app(config_name: str | None = None) -> Flask:
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
-    # Create tables & seed demo data
+    # Create tables and seed demo data only in development
     with app.app_context():
         db.create_all()
 
-        # Seed demo data only in development
         if app.config.get("DEBUG") and not app.config.get("TESTING"):
             from app.utils.seed import seed_database
 
