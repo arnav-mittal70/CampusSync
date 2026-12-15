@@ -1,0 +1,70 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}Organization Registration — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="cs-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="badge rounded-pill text-bg-secondary mb-2">Club / Society / Coordinator</span>
+          <h2 class="fw-bold mb-1">Register Your Organization</h2>
+          <p class="text-muted small">Launch events, track QR attendance, award points, and issue PDF certificates.</p>
+        </div>
+
+        <form method="post" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label small fw-semibold">Organization / Club Name *</label>
+              <input type="text" name="org_name" class="form-control" placeholder="e.g. Robotics Society" required>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Type *</label>
+              <select name="org_type" class="form-select">
+                <option value="Student Club">Student Club</option>
+                <option value="Technical Society">Technical Society</option>
+                <option value="Cultural Committee">Cultural Committee</option>
+                <option value="Sports Council">Sports Council</option>
+                <option value="Department">Department</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Coordinator Full Name *</label>
+              <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Faculty Advisor</label>
+              <input type="text" name="faculty_advisor" class="form-control" placeholder="Optional">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Official Email *</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Tagline</label>
+              <input type="text" name="tagline" class="form-control" placeholder="Short mission statement">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea name="description" class="form-control" rows="2" placeholder="What does your organization do?"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Password *</label>
+              <input type="password" name="password" class="form-control" minlength="6" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+          </div>
+          <button type="submit" class="btn cs-btn-primary w-100 py-2 mt-4">Register Organization</button>
+        </form>
+
+        <div class="text-center small text-muted mt-4">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Manage Events — CampusSync{% endblock %}
+{% block page_title %}Manage Events{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Organization Events</h4>
+  {% if org.is_verified %}
+    <a href="{{ url_for('organization.create_event') }}" class="btn cs-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Event</a>
+  {% else %}
+    <span class="badge text-bg-warning">Verification Required to Publish</span>
+  {% endif %}
+</div>
+
+<div class="cs-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table cs-table mb-0">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Date</th>
+          <th>Registrations</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+          <tr>
+            <td>
+              <a href="{{ url_for('public.event_detail', slug=ev.slug) }}" class="fw-semibold text-decoration-none">{{ ev.title }}</a>
+              <div class="small text-muted">{{ ev.venue }}</div>
+            </td>
+            <td class="small text-muted">{{ ev.event_date.strftime('%b %d, %Y') }}</td>
+            <td class="small">{{ ev.active_registrations_count }} / {{ ev.max_participants }}</td>
+            <td>
+              <span class="badge {% if ev.status == 'upcoming' %}text-bg-success{% elif ev.status == 'completed' %}text-bg-secondary{% else %}text-bg-primary{% endif %}">{{ ev.status|title }}</span>
+              {% if not ev.is_registration_open %}<span class="badge text-bg-warning">Closed</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{{ url_for('organization.attendance', event_id=ev.id) }}" class="btn btn-sm btn-outline-primary" title="Attendance & QR"><i class="bi bi-qr-code"></i></a>
+                <a href="{{ url_for('organization.edit_event', event_id=ev.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <form action="{{ url_for('organization.toggle_registration', event_id=ev.id) }}" method="post" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Registration"><i class="bi bi-lock"></i></button>
+                </form>
+                <form action="{{ url_for('organization.delete_event', event_id=ev.id) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this event?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center py-5 text-muted">No events created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

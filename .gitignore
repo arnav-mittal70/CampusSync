@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+instance/
+*.db
+*.sqlite3
+app/static/uploads/banners/*
+app/static/uploads/avatars/*
+app/static/uploads/qr/*
+!app/static/uploads/banners/.gitkeep
+!app/static/uploads/avatars/.gitkeep
+!app/static/uploads/qr/.gitkeep
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local secrets and environments
+.env
+.venv/
+.venv-wsl/

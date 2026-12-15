@@ -1,0 +1,54 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}Campus Leaderboard — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-4">
+    <h1 class="fw-bold mb-1">Campus Engagement Leaderboard</h1>
+    <p class="text-muted">Top student contributors recognized for participation, volunteering, and leadership.</p>
+  </div>
+
+  <div class="cs-card overflow-hidden mx-auto" style="max-width: 860px;">
+    <div class="table-responsive">
+      <table class="table cs-table mb-0">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student</th>
+            <th>Level</th>
+            <th class="text-end">Points</th>
+            <th class="text-end">Portfolio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in leaders %}
+            <tr>
+              <td class="fw-bold">
+                {% if row.rank == 1 %}<span class="badge text-bg-warning">#1</span>
+                {% elif row.rank == 2 %}<span class="badge text-bg-secondary">#2</span>
+                {% elif row.rank == 3 %}<span class="badge text-bg-info">#3</span>
+                {% else %}#{{ row.rank }}{% endif %}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="cs-avatar" style="width:34px;height:34px;">{{ row.user.initials }}</span>
+                  <div>
+                    <div class="fw-semibold small">{{ row.user.full_name }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ row.user.student_profile.department if row.user.student_profile else '' }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge rounded-pill text-bg-light border text-dark">{{ row.level }}</span></td>
+              <td class="text-end fw-bold text-primary">{{ row.points }} pts</td>
+              <td class="text-end">
+                {% if row.user.student_profile and row.user.student_profile.portfolio_slug %}
+                  <a href="{{ url_for('public.portfolio', slug=row.user.student_profile.portfolio_slug) }}" class="btn btn-sm cs-btn-soft">View</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "student/student_base.html" %}
+{% block title %}My Profile — CampusSync{% endblock %}
+{% block page_title %}Extracurricular Profile{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cs-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Edit Student Profile</h5>
+        {% if profile.portfolio_slug %}
+          <a href="{{ url_for('public.portfolio', slug=profile.portfolio_slug) }}" class="btn btn-sm cs-btn-soft">View Public Portfolio</a>
+        {% endif %}
+      </div>
+      <form method="post" enctype="multipart/form-data" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Student ID Number</label>
+            <input type="text" name="student_id_number" value="{{ profile.student_id_number or '' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Department</label>
+            <input type="text" name="department" value="{{ profile.department or '' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Year of Study</label>
+            <input type="text" name="year_of_study" value="{{ profile.year_of_study or '' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">College / University</label>
+            <input type="text" name="college_name" value="{{ profile.college_name or '' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone</label>
+            <input type="text" name="phone" value="{{ profile.phone or '' }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Bio</label>
+            <textarea name="bio" class="form-control" rows="3">{{ profile.bio or '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Skills (comma-separated)</label>
+            <input type="text" name="skills" value="{{ profile.skills or '' }}" class="form-control" placeholder="Python, Leadership, Figma">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Interests (comma-separated)</label>
+            <input type="text" name="interests" value="{{ profile.interests or '' }}" class="form-control" placeholder="AI, Hackathons, Design">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">LinkedIn URL</label>
+            <input type="url" name="linkedin_url" value="{{ profile.linkedin_url or '' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">GitHub URL</label>
+            <input type="url" name="github_url" value="{{ profile.github_url or '' }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Profile Photo (PNG/JPG/WEBP)</label>
+            <input type="file" name="avatar" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <button type="submit" class="btn cs-btn-primary mt-4">Save Profile</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cs-card p-4 text-center">
+      {% if current_user.avatar_url %}
+        <img src="{{ url_for('static', filename=current_user.avatar_url) }}" class="rounded-circle object-fit-cover mb-3" style="width:96px;height:96px;">
+      {% else %}
+        <div class="cs-avatar mx-auto mb-3" style="width:96px;height:96px;font-size:2rem;">{{ current_user.initials }}</div>
+      {% endif %}
+      <h5 class="fw-bold mb-1">{{ current_user.full_name }}</h5>
+      <p class="small text-muted mb-3">{{ profile.department or 'Student' }}</p>
+      <div class="small fw-semibold mb-1">Profile Completion: {{ profile.completion_percentage }}%</div>
+      <div class="progress" style="height:8px;">
+        <div class="progress-bar" style="width:{{ profile.completion_percentage }}%;background:linear-gradient(90deg,#4f46e5,#7c3aed);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

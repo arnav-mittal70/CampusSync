@@ -1,0 +1,146 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Categories — CampusSync{% endblock %}
+{% block page_title %}Event Categories{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-3">Add Category</h5>
+      <form method="post" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category Name *</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Bootstrap Icon Class</label>
+          <input type="text" name="icon" class="form-control" value="bi-stars">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Accent Color</label>
+          <input type="color" name="color" class="form-control form-control-color" value="#4F46E5">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <input type="text" name="description" class="form-control">
+        </div>
+        <button type="submit" class="btn cs-btn-primary w-100">Create Category</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="cs-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table cs-table mb-0">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Usage</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+              <tr>
+                <td>
+                  <div class="fw-semibold small"><i class="bi {{ cat.icon }} me-2" style="color:{{ cat.color }};"></i>{{ cat.name }}</div>
+                  <div class="text-muted" style="font-size:0.75rem;">{{ cat.description or '' }}</div>
+                </td>
+                <td class="small text-muted">{{ cat.events|length }} events · {{ cat.communities|length }} communities</td>
+                <td>
+                  {% if cat.is_active %}
+                    <span class="cs-badge-soft bg-success bg-opacity-10 text-success">Active</span>
+                  {% else %}
+                    <span class="cs-badge-soft bg-secondary bg-opacity-10 text-secondary">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      title="Edit Category"
+                      data-bs-toggle="modal"
+                      data-bs-target="#editCategoryModal"
+                      data-cat-id="{{ cat.id }}"
+                      data-cat-name="{{ cat.name }}"
+                      data-cat-icon="{{ cat.icon }}"
+                      data-cat-color="{{ cat.color }}"
+                      data-cat-desc="{{ cat.description or '' }}"
+                      onclick="populateEditCategory(this)"
+                    ><i class="bi bi-pencil"></i></button>
+
+                    <form action="{{ url_for('admin.toggle_category', category_id=cat.id) }}" method="post" class="d-inline" onsubmit="return confirm('{% if cat.is_active %}Deactivate{% else %}Activate{% endif %} category {{ cat.name }}?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline-warning" title="{% if cat.is_active %}Deactivate{% else %}Activate{% endif %}">
+                        <i class="bi {% if cat.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                      </button>
+                    </form>
+
+                    <form action="{{ url_for('admin.delete_category', category_id=cat.id) }}" method="post" class="d-inline" onsubmit="return confirm('Permanently delete category {{ cat.name }}? This only succeeds if no events or communities depend on it.');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Category"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="editCategoryForm" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Edit Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Category Name *</label>
+            <input type="text" id="editCatName" name="name" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Bootstrap Icon Class</label>
+            <input type="text" id="editCatIcon" name="icon" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Accent Color</label>
+            <input type="color" id="editCatColor" name="color" class="form-control form-control-color">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Description</label>
+            <input type="text" id="editCatDesc" name="description" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn cs-btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function populateEditCategory(btn) {
+  const id = btn.dataset.catId;
+  document.getElementById('editCategoryForm').action = `/admin/categories/${id}/edit`;
+  document.getElementById('editCatName').value = btn.dataset.catName;
+  document.getElementById('editCatIcon').value = btn.dataset.catIcon;
+  document.getElementById('editCatColor').value = btn.dataset.catColor;
+  document.getElementById('editCatDesc').value = btn.dataset.catDesc;
+}
+</script>
+{% endblock %}

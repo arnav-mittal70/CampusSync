@@ -1,0 +1,142 @@
+{% extends "student/student_base.html" %}
+{% block title %}QR Attendance Check-In — CampusSync{% endblock %}
+{% block page_title %}QR Attendance Check-In{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center g-4">
+  <div class="col-md-8 col-lg-6">
+    <div class="cs-card p-4 p-md-5 text-center">
+      <div class="cs-icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width:60px;height:60px;font-size:1.7rem;">
+        <i class="bi bi-qr-code-scan"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Event QR Check-In</h4>
+      <p class="text-muted small mb-4">Use your device camera to scan the organizer's QR code, or paste the check-in token / URL below.</p>
+
+      <!-- Live Camera QR Scanner (Permission requested only on click) -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <button type="button" id="startScannerBtn" class="btn cs-btn-primary btn-sm">
+            <i class="bi bi-camera-video me-1"></i>Start Camera Scanner
+          </button>
+          <button type="button" id="stopScannerBtn" class="btn btn-outline-secondary btn-sm d-none">
+            <i class="bi bi-stop-circle me-1"></i>Stop Scanner
+          </button>
+        </div>
+        <div id="qrReaderWrapper" class="d-none">
+          <div id="qr-reader" class="mx-auto rounded-3 overflow-hidden border" style="max-width: 360px;"></div>
+          <div id="scannerStatus" class="small text-muted mt-2">Point your camera at the CampusSync event QR code...</div>
+        </div>
+        <div id="scannerError" class="alert alert-warning small d-none mt-2 mb-0 text-start"></div>
+      </div>
+
+      <hr class="my-4">
+      <div class="small text-muted fw-semibold mb-2">Or Enter Token / URL Manually</div>
+
+      <form id="qrCheckinForm" method="post" action="{{ url_for('student.qr_checkin') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <input type="text" id="qrTokenInput" name="token" class="form-control form-control-lg text-center" placeholder="Paste QR Token or Check-in URL" required>
+        </div>
+        <button type="submit" class="btn cs-btn-soft w-100">Verify Attendance</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const startBtn = document.getElementById("startScannerBtn");
+  const stopBtn = document.getElementById("stopScannerBtn");
+  const wrapper = document.getElementById("qrReaderWrapper");
+  const statusEl = document.getElementById("scannerStatus");
+  const errBox = document.getElementById("scannerError");
+  const tokenInput = document.getElementById("qrTokenInput");
+  const form = document.getElementById("qrCheckinForm");
+  let html5QrCode = null;
+  let scanning = false;
+  let handled = false;
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.classList.remove("d-none");
+  }
+
+  async function stopScanner() {
+    if (html5QrCode && scanning) {
+      try {
+        await html5QrCode.stop();
+        await html5QrCode.clear();
+      } catch (e) {}
+    }
+    scanning = false;
+    wrapper.classList.add("d-none");
+    stopBtn.classList.add("d-none");
+    startBtn.classList.remove("d-none");
+  }
+
+  startBtn.addEventListener("click", async () => {
+    errBox.classList.add("d-none");
+    handled = false;
+
+    if (!window.isSecureContext) {
+      showError("Camera scanning requires HTTPS or localhost. Please use manual token entry below.");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showError("This browser does not support camera access. Please use manual token entry below.");
+      return;
+    }
+    if (typeof Html5Qrcode === "undefined") {
+      showError("QR scanner library could not be loaded (offline or blocked). Please use manual token entry below.");
+      return;
+    }
+
+    wrapper.classList.remove("d-none");
+    startBtn.classList.add("d-none");
+    stopBtn.classList.remove("d-none");
+    statusEl.textContent = "Requesting camera permission...";
+
+    html5QrCode = new Html5Qrcode("qr-reader");
+    try {
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        await stopScanner();
+        showError("No camera device was detected. Please use manual token entry below.");
+        return;
+      }
+      const preferred = cameras.find((c) => /back|rear|environment/i.test(c.label)) || cameras[0];
+      scanning = true;
+      statusEl.textContent = "Point your camera at the CampusSync event QR code...";
+      await html5QrCode.start(
+        preferred.id,
+        { fps: 10, qrbox: { width: 240, height: 240 } },
+        async (decodedText) => {
+          if (handled) return;
+          handled = true;
+          statusEl.textContent = "QR code detected! Verifying...";
+          await stopScanner();
+          tokenInput.value = decodedText.trim();
+          form.submit();
+        },
+        () => {}
+      );
+    } catch (err) {
+      await stopScanner();
+      const name = err && err.name ? err.name : "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        showError("Camera permission was denied. Enable camera access in your browser settings or paste the token manually below.");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        showError("No camera found on this device. Please paste the token manually below.");
+      } else {
+        showError("Unable to start the camera scanner. Please paste the QR token or URL manually below.");
+      }
+    }
+  });
+
+  stopBtn.addEventListener("click", stopScanner);
+});
+</script>
+{% endblock %}

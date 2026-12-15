@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — CampusSync{% endblock %}
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4">
+  <div class="cs-card p-5 text-center" style="max-width: 480px;">
+    <div class="cs-icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+      <i class="bi bi-compass"></i>
+    </div>
+    <h2 class="fw-bold">Page Not Found (404)</h2>
+    <p class="text-muted mb-4">The campus page or resource you are looking for could not be found.</p>
+    <a href="{{ url_for('public.index') }}" class="btn cs-btn-primary">Back to CampusSync</a>
+  </div>
+</div>
+{% endblock %}

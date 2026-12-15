@@ -1,0 +1,35 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Platform Analytics — CampusSync{% endblock %}
+{% block page_title %}Platform Analytics{% endblock %}
+
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">Engagement & Attendance Analytics</h4>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="cs-stat-card"><div class="small text-muted">Total Students</div><div class="fs-3 fw-bold">{{ charts.student_count }}</div></div></div>
+  <div class="col-md-4"><div class="cs-stat-card"><div class="small text-muted">Total Organizations</div><div class="fs-3 fw-bold">{{ charts.org_count }}</div></div></div>
+  <div class="col-md-4"><div class="cs-stat-card"><div class="small text-muted">Total Points Awarded</div><div class="fs-3 fw-bold text-primary">{{ total_points }}</div></div></div>
+</div>
+
+<div class="cs-card p-4">
+  <h6 class="fw-bold mb-3">Registration Breakdown</h6>
+  <canvas id="regChart" height="100"></canvas>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('regChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Approved', 'Pending', 'Cancelled'],
+    datasets: [{
+      label: 'Registrations',
+      data: [{{ charts.reg_approved }}, {{ charts.reg_pending }}, {{ charts.reg_cancelled }}],
+      backgroundColor: ['#10B981', '#F59E0B', '#94A3B8'],
+      borderRadius: 8
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

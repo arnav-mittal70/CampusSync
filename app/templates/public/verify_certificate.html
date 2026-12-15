@@ -1,0 +1,45 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}Verify Certificate — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="cs-card p-4 p-md-5 text-center">
+        <div class="cs-icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width:60px;height:60px;font-size:1.6rem;">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Certificate Verification</h2>
+        <p class="text-muted small mb-4">Enter a unique CampusSync Certificate ID (e.g. <code>CS-2026-...</code>) to verify its authenticity.</p>
+
+        <form method="get" class="d-flex gap-2 mb-4">
+          <input type="text" name="code" value="{{ code }}" class="form-control form-control-lg" placeholder="Enter Certificate ID..." required>
+          <button type="submit" class="btn cs-btn-primary px-4">Verify</button>
+        </form>
+
+        {% if searched %}
+          {% if certificate %}
+            <div class="cs-cert-preview text-start p-4 mb-0">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="cs-badge-soft bg-success bg-opacity-10 text-success"><i class="bi bi-patch-check-fill"></i> Authentic CampusSync Credential</span>
+                <code class="small fw-bold">{{ certificate.certificate_code }}</code>
+              </div>
+              <h5 class="fw-bold mb-1">{{ certificate.title }}</h5>
+              <div class="small opacity-75 mb-3">Awarded to <strong>{{ certificate.recipient_name }}</strong></div>
+              <div class="row g-2 small pt-2 border-top" style="border-color: rgba(79,70,229,0.2) !important;">
+                <div class="col-sm-6"><strong>Event:</strong> {{ certificate.event_name }}</div>
+                <div class="col-sm-6"><strong>Organization:</strong> {{ certificate.organization_name }}</div>
+                <div class="col-sm-6"><strong>Issue Date:</strong> {{ certificate.issue_date.strftime('%B %d, %Y') }}</div>
+                <div class="col-sm-6"><strong>Signatory:</strong> {{ certificate.authorized_signatory }}</div>
+              </div>
+            </div>
+          {% else %}
+            <div class="alert alert-danger text-start mb-0">
+              <i class="bi bi-x-circle-fill me-2"></i> No certificate found matching ID <code>{{ code }}</code>. Please check the code and try again.
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

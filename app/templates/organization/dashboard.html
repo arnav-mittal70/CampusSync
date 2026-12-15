@@ -1,0 +1,125 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Organization Dashboard — CampusSync{% endblock %}
+{% block page_title %}{{ org.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <h2 class="fw-bold mb-0">{{ org.name }}</h2>
+      {% if org.is_verified %}
+        <span class="cs-badge-soft bg-primary bg-opacity-10 text-primary"><i class="bi bi-patch-check-fill"></i>Verified</span>
+      {% else %}
+        <span class="cs-badge-soft bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i>Pending Verification</span>
+      {% endif %}
+    </div>
+    <p class="text-muted small mb-0">{{ org.tagline or org.org_type }}</p>
+  </div>
+  {% if org.is_verified %}
+    <a href="{{ url_for('organization.create_event') }}" class="btn cs-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create Event</a>
+  {% else %}
+    <a href="{{ url_for('organization.settings') }}" class="btn cs-btn-soft btn-sm"><i class="bi bi-gear me-1"></i>Manage Profile</a>
+  {% endif %}
+</div>
+
+{% if not org.is_verified %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-4" role="alert">
+  <i class="bi bi-hourglass-split fs-4"></i>
+  <div>
+    <div class="fw-bold">Organization Pending Admin Verification</div>
+    <div class="small">You can manage your organization profile and settings now. Publishing new events will be unlocked once an administrator verifies your organization.</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Total Events</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ total_events }}</div>
+        </div>
+        <div class="cs-icon-box bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar2-week"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Registrations</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ total_registrations }}</div>
+        </div>
+        <div class="cs-icon-box bg-info bg-opacity-10 text-info"><i class="bi bi-person-lines-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Verified Attendees</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ total_attendance }}</div>
+        </div>
+        <div class="cs-icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-qr-code-scan"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Certificates Issued</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ total_certificates }}</div>
+        </div>
+        <div class="cs-icon-box bg-warning bg-opacity-10 text-warning"><i class="bi bi-patch-check-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cs-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Event Performance (Registrations vs Attendance)</h6>
+      <canvas id="orgChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cs-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Registrations</h6>
+        <a href="{{ url_for('organization.registrations') }}" class="small fw-semibold text-decoration-none">View All →</a>
+      </div>
+      {% for r in recent_registrations %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <div class="fw-semibold">{{ r.user.full_name }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ r.event.title }}</div>
+          </div>
+          <span class="cs-badge-soft {% if r.status == 'approved' %}bg-success bg-opacity-10 text-success{% elif r.status == 'pending' %}bg-warning bg-opacity-10 text-warning{% else %}bg-secondary bg-opacity-10 text-secondary{% endif %}">{{ r.status|title }}</span>
+        </div>
+      {% else %}
+        <div class="text-muted small">No registrations yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('orgChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_data.labels|tojson }},
+    datasets: [
+      { label: 'Registrations', data: {{ chart_data.registrations|tojson }}, backgroundColor: 'rgba(79, 70, 229, 0.82)', borderRadius: 6 },
+      { label: 'Verified Attendance', data: {{ chart_data.attendance|tojson }}, backgroundColor: 'rgba(16, 185, 129, 0.82)', borderRadius: 6 }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

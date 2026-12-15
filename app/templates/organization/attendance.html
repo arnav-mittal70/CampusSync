@@ -1,0 +1,101 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Attendance & QR Check-In — CampusSync{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h4 class="fw-bold mb-0">Attendance & QR Validation</h4>
+  <form method="get" class="d-flex gap-2">
+    <select name="event_id" class="form-select form-select-sm" onchange="this.form.submit()">
+      {% for ev in events %}
+        <option value="{{ ev.id }}" {% if selected_event and selected_event.id == ev.id %}selected{% endif %}>{{ ev.title }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if selected_event %}
+<div class="row g-4">
+  <!-- QR Control Panel -->
+  <div class="col-lg-4">
+    <div class="cs-card p-4 text-center">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-bold small">Live QR Check-In</span>
+        <span class="badge {% if selected_event.qr_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+          {% if selected_event.qr_active %}Active{% else %}Paused{% endif %}
+        </span>
+      </div>
+      {% if selected_event.qr_code_path %}
+        <img src="{{ url_for('static', filename=selected_event.qr_code_path) }}" class="img-fluid rounded-3 border p-2 bg-white mb-3" style="max-width: 210px;" alt="Event QR Code">
+      {% endif %}
+      <div class="small text-muted mb-3">
+        Token: <code>{{ selected_event.qr_token }}</code>
+      </div>
+      <div class="d-grid gap-2">
+        <form action="{{ url_for('organization.toggle_qr', event_id=selected_event.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn {% if selected_event.qr_active %}btn-outline-warning{% else %}cs-btn-primary{% endif %} w-100 btn-sm">
+            {% if selected_event.qr_active %}Pause QR Check-In{% else %}Activate QR Check-In{% endif %}
+          </button>
+        </form>
+        <button type="button" class="btn btn-sm cs-btn-soft" onclick="copyText('{{ url_for('student.qr_checkin', token=selected_event.qr_token, _external=True) }}', 'Check-in URL copied!')">
+          <i class="bi bi-clipboard me-1"></i>Copy Check-In Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participant List -->
+  <div class="col-lg-8">
+    <div class="cs-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Approved Participants ({{ approved_regs|length }})</h6>
+        <span class="badge text-bg-primary">{{ attended_user_ids|length }} Verified Present</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table cs-table mb-0">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reg in approved_regs %}
+              <tr>
+                <td class="fw-semibold small">{{ reg.user.full_name }}</td>
+                <td class="small text-muted">{{ reg.user.email }}</td>
+                <td>
+                  {% if reg.user_id in attended_user_ids %}
+                    <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Present</span>
+                  {% else %}
+                    <span class="badge text-bg-light border text-dark">Not Marked</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if reg.user_id not in attended_user_ids %}
+                    <form action="{{ url_for('organization.mark_attendance', event_id=selected_event.id) }}" method="post" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="user_id" value="{{ reg.user_id }}">
+                      <button type="submit" class="btn btn-sm cs-btn-primary">Mark Present</button>
+                    </form>
+                  {% else %}
+                    <span class="small text-muted">Verified</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center py-4 text-muted">No approved participants for this event yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+  <div class="cs-card p-5 text-center text-muted">Create an event first to manage attendance.</div>
+{% endif %}
+{% endblock %}

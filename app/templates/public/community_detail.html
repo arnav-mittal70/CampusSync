@@ -1,0 +1,81 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}{{ community.name }} — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="cs-card p-4 p-md-5 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <span class="badge rounded-pill text-bg-primary mb-2">{{ community.category.name if community.category else 'Community' }}</span>
+        <h1 class="fw-bold mb-2">{{ community.name }}</h1>
+        <p class="text-muted mb-3" style="max-width: 700px;">{{ community.description }}</p>
+        <div class="small text-muted">
+          <i class="bi bi-building me-1"></i> Organization Admin: <strong>{{ community.organization.name }}</strong>
+          <span class="mx-2">·</span>
+          <i class="bi bi-people me-1"></i> {{ community.member_count }} Members
+        </div>
+      </div>
+      <div>
+        {% if current_user.is_authenticated and current_user.is_student %}
+          {% if is_member %}
+            <form action="{{ url_for('student.leave_community', community_id=community.id) }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-danger">Leave Community</button>
+            </form>
+          {% else %}
+            <form action="{{ url_for('student.join_community', community_id=community.id) }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn cs-btn-primary">Join Community</button>
+            </form>
+          {% endif %}
+        {% elif not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn cs-btn-primary">Sign In to Join</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h4 class="fw-bold mb-3">Community Events</h4>
+      <div class="row g-3">
+        {% for ev in community_events %}
+          <div class="col-md-6">
+            <div class="cs-card p-4 h-100">
+              <span class="badge text-bg-light border text-dark mb-2">{{ ev.status|title }}</span>
+              <h6 class="fw-bold">{{ ev.title }}</h6>
+              <p class="text-muted small">{{ ev.event_date.strftime('%b %d, %Y') }} · {{ ev.venue }}</p>
+              <a href="{{ url_for('public.event_detail', slug=ev.slug) }}" class="btn cs-btn-soft btn-sm">View Event</a>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12"><div class="cs-card p-4 text-muted small">No events created in this community yet.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <h4 class="fw-bold mb-3">Members ({{ community.member_count }})</h4>
+      <div class="cs-card p-3">
+        <div class="list-group list-group-flush">
+          {% for m in community.members %}
+            <div class="list-group-item bg-transparent d-flex align-items-center justify-content-between px-0">
+              <div class="d-flex align-items-center gap-2">
+                <span class="cs-avatar" style="width:32px;height:32px;font-size:0.75rem;">{{ m.user.initials }}</span>
+                <div>
+                  <div class="small fw-semibold">{{ m.user.full_name }}</div>
+                  <div class="text-muted" style="font-size:0.72rem;">{{ m.role|title }}</div>
+                </div>
+              </div>
+              {% if m.user.student_profile and m.user.student_profile.portfolio_slug %}
+                <a href="{{ url_for('public.portfolio', slug=m.user.student_profile.portfolio_slug) }}" class="small text-decoration-none">Portfolio</a>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="text-muted small p-2">Be the first student to join!</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

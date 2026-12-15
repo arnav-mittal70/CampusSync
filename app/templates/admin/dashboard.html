@@ -1,0 +1,105 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Admin Dashboard — CampusSync{% endblock %}
+{% block page_title %}Admin Control Center{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1">Platform Overview</h2>
+  <p class="text-muted small mb-0">Monitor campus engagement, verify organizations, and oversee platform activity.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Total Students</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ stats.students }}</div>
+        </div>
+        <div class="cs-icon-box bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Organizations</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ stats.organizations }} <small class="fs-6 text-success">({{ stats.verified_orgs }} verified)</small></div>
+        </div>
+        <div class="cs-icon-box bg-info bg-opacity-10 text-info"><i class="bi bi-building-check"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Events / Regs</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ stats.events }} / {{ stats.registrations }}</div>
+        </div>
+        <div class="cs-icon-box bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar2-event"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cs-stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Verified Attendance</div>
+          <div class="fs-2 fw-bold font-display tabular-nums mt-1">{{ stats.attendance }}</div>
+        </div>
+        <div class="cs-icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-patch-check-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cs-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Events by Category</h6>
+      <canvas id="adminCatChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cs-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Pending Org Verifications</h6>
+        <a href="{{ url_for('admin.organizations') }}" class="small fw-semibold text-decoration-none">Manage All →</a>
+      </div>
+      {% for org in pending_orgs %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <div class="fw-semibold small">{{ org.name }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ org.org_type }} · {{ org.user.email }}</div>
+          </div>
+          <form action="{{ url_for('admin.toggle_verify_org', org_id=org.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success">Verify</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="text-muted small">All registered organizations are verified.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('adminCatChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ charts.category_labels|tojson }},
+    datasets: [{
+      data: {{ charts.category_counts|tojson }},
+      backgroundColor: ['#4F46E5','#EC4899','#10B981','#F59E0B','#0EA5E9','#8B5CF6'],
+      borderWidth: 0
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'right' } } }
+});
+</script>
+{% endblock %}

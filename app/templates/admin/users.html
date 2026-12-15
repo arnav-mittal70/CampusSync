@@ -1,0 +1,47 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Manage Users — CampusSync{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h4 class="fw-bold mb-0">Platform Users</h4>
+  <div class="btn-group btn-group-sm">
+    <a href="{{ url_for('admin.users') }}" class="btn {% if not role_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+    <a href="{{ url_for('admin.users', role='student') }}" class="btn {% if role_filter == 'student' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Students</a>
+    <a href="{{ url_for('admin.users', role='organization') }}" class="btn {% if role_filter == 'organization' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Organizations</a>
+  </div>
+</div>
+
+<div class="cs-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table cs-table mb-0">
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <div class="fw-semibold small">{{ u.full_name }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ u.email }}</div>
+            </td>
+            <td><span class="badge text-bg-light border text-dark">{{ u.role|title }}</span></td>
+            <td>
+              {% if u.is_active %}<span class="badge text-bg-success">Active</span>
+              {% else %}<span class="badge text-bg-danger">Deactivated</span>{% endif %}
+            </td>
+            <td class="text-end">
+              {% if u.id != current_user.id %}
+                <form action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}" method="post" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

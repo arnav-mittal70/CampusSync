@@ -1,0 +1,67 @@
+{% extends "student/student_base.html" %}
+{% block title %}My Achievements — CampusSync{% endblock %}
+{% block page_title %}Achievements & Points{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="cs-card p-4 h-100">
+      <div class="small text-muted">Total Verified Score</div>
+      <div class="display-5 fw-bold cs-gradient-text mb-1">{{ total_points }} pts</div>
+      <div class="fw-semibold mb-3">{{ level_info.current.name }}</div>
+      {% if level_info.next %}
+        <div class="progress mb-2" style="height:8px;">
+          <div class="progress-bar" style="width:{{ level_info.progress }}%;background:linear-gradient(90deg,#4f46e5,#7c3aed);"></div>
+        </div>
+        <div class="small text-muted">{{ level_info.next.min_points - total_points }} pts to {{ level_info.next.name }}</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="cs-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Badges</h6>
+      <div class="row g-3">
+        {% for b in badges %}
+          <div class="col-6 col-md-4">
+            <div class="p-3 rounded-3 border h-100 {% if not b.earned %}opacity-50{% endif %}">
+              <i class="bi {{ b.icon }} fs-4 d-block mb-1" style="color:{{ b.color }};"></i>
+              <div class="fw-semibold small">{{ b.title }}</div>
+              <div class="text-muted" style="font-size:0.74rem;">{{ b.desc }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cs-card p-4">
+      <h6 class="fw-bold mb-3">Contribution History</h6>
+      {% for c in contributions %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <div class="fw-semibold">{{ c.title }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ c.organization.name }} · {{ c.contribution_type|title }} · {{ c.awarded_at.strftime('%b %d, %Y') }}</div>
+          </div>
+          <span class="badge text-bg-success">+{{ c.points }} pts</span>
+        </div>
+      {% else %}
+        <div class="text-muted small">No contributions recorded yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cs-card p-4">
+      <h6 class="fw-bold mb-3">Campus Top 10 Leaderboard</h6>
+      {% for row in leaderboard %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div><strong>#{{ row.rank }}</strong> {{ row.user.full_name }}</div>
+          <span class="fw-bold text-primary">{{ row.points }} pts</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

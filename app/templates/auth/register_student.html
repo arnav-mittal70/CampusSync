@@ -1,0 +1,67 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}Student Registration — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="cs-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="badge rounded-pill text-bg-primary mb-2">Student Account</span>
+          <h2 class="fw-bold mb-1">Create Your Student Profile</h2>
+          <p class="text-muted small">Discover events, earn verified points, and build your campus portfolio.</p>
+        </div>
+
+        <form method="post" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Full Name *</label>
+              <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Student ID Number</label>
+              <input type="text" name="student_id_number" class="form-control" placeholder="e.g. CS2026-0199">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Campus Email *</label>
+              <input type="email" name="email" class="form-control" placeholder="student@university.edu" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Department</label>
+              <input type="text" name="department" class="form-control" placeholder="e.g. Computer Science">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Year of Study</label>
+              <select name="year_of_study" class="form-select">
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="Postgraduate">Postgraduate</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">College / University</label>
+              <input type="text" name="college_name" class="form-control" value="CampusSync Institute of Technology">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Password *</label>
+              <input type="password" name="password" class="form-control" minlength="6" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+          </div>
+          <button type="submit" class="btn cs-btn-primary w-100 py-2 mt-4">Create Student Account</button>
+        </form>
+
+        <div class="text-center small text-muted mt-4">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign In</a> ·
+          <a href="{{ url_for('auth.register_organization') }}" class="fw-semibold text-decoration-none">Register an Organization</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

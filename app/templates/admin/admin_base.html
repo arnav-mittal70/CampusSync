@@ -1,0 +1,27 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block sidebar_links %}
+<a href="{{ url_for('admin.dashboard') }}" class="cs-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+  <i class="bi bi-speedometer2"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin.users') }}" class="cs-nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}">
+  <i class="bi bi-people-fill"></i><span>Manage Users</span>
+</a>
+<a href="{{ url_for('admin.organizations') }}" class="cs-nav-link {% if request.endpoint == 'admin.organizations' %}active{% endif %}">
+  <i class="bi bi-building-check"></i><span>Organizations</span>
+</a>
+<a href="{{ url_for('admin.events') }}" class="cs-nav-link {% if request.endpoint == 'admin.events' %}active{% endif %}">
+  <i class="bi bi-calendar2-event-fill"></i><span>All Events</span>
+</a>
+<a href="{{ url_for('admin.communities') }}" class="cs-nav-link {% if request.endpoint == 'admin.communities' %}active{% endif %}">
+  <i class="bi bi-diagram-3-fill"></i><span>Communities</span>
+</a>
+<a href="{{ url_for('admin.categories') }}" class="cs-nav-link {% if request.endpoint == 'admin.categories' %}active{% endif %}">
+  <i class="bi bi-tags-fill"></i><span>Categories</span>
+</a>
+<a href="{{ url_for('admin.registrations') }}" class="cs-nav-link {% if request.endpoint == 'admin.registrations' %}active{% endif %}">
+  <i class="bi bi-card-checklist"></i><span>Registrations</span>
+</a>
+<a href="{{ url_for('admin.analytics') }}" class="cs-nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
+  <i class="bi bi-bar-chart-fill"></i><span>Analytics</span>
+</a>
+{% endblock %}

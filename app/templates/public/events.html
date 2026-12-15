@@ -1,0 +1,101 @@
+{% extends "layouts/public_base.html" %}
+{% block title %}Explore Events — CampusSync{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <span class="cs-badge-soft mb-2" style="background:rgba(79,70,229,0.1);color:var(--cs-primary);">Campus Directory</span>
+      <h1 class="fw-bold mb-1">Explore Campus Events</h1>
+      <p class="text-muted mb-0">Discover workshops, hackathons, pitch nights, and club activities.</p>
+    </div>
+    <span class="small text-muted">{{ events|length }} event(s) found</span>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="get" class="cs-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search events, venues, keywords...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select name="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          <option value="upcoming" {% if selected_status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+          <option value="ongoing" {% if selected_status == 'ongoing' %}selected{% endif %}>Ongoing</option>
+          <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn cs-btn-primary">Filter</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Events Grid -->
+  <div class="row g-4">
+    {% for event in events %}
+      {% set pct = ((event.active_registrations_count / event.max_participants) * 100)|int if event.max_participants > 0 else 0 %}
+      <div class="col-md-6 col-lg-4">
+        <div class="cs-card cs-card-hover h-100 d-flex flex-column">
+          {% if event.banner_url %}
+            <img src="{{ url_for('static', filename=event.banner_url) }}" class="cs-event-banner" alt="{{ event.title }}">
+          {% else %}
+            <div class="cs-event-banner-placeholder">
+              <i class="bi {{ event.category.icon if event.category else 'bi-calendar-event' }} display-5 position-relative" style="z-index:1;"></i>
+            </div>
+          {% endif %}
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="cs-badge-soft" style="background:{{ event.category.color if event.category else '#4F46E5' }}18;color:{{ event.category.color if event.category else '#4F46E5' }};">
+                {{ event.category.name if event.category else 'Event' }}
+              </span>
+              <span class="cs-badge-soft {% if event.status == 'upcoming' %}bg-success bg-opacity-10 text-success{% elif event.status == 'completed' %}bg-secondary bg-opacity-10 text-secondary{% else %}bg-primary bg-opacity-10 text-primary{% endif %}">
+                {{ event.status|title }}
+              </span>
+            </div>
+            <h5 class="fw-bold mb-1">{{ event.title }}</h5>
+            <small class="text-muted mb-2">By {{ event.organization.name }}</small>
+            <p class="text-muted small flex-grow-1">{{ event.description[:105] }}...</p>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span><i class="bi bi-people me-1"></i>Capacity</span>
+                <span class="tabular-nums fw-medium">{{ event.active_registrations_count }}/{{ event.max_participants }}</span>
+              </div>
+              <div class="progress" style="height:5px;">
+                <div class="progress-bar" style="width:{{ [pct, 100]|min }}%;background:linear-gradient(90deg,#4f46e5,#7c3aed);"></div>
+              </div>
+            </div>
+
+            <div class="small text-muted mb-3">
+              <div class="mb-1"><i class="bi bi-calendar3 me-1 text-primary"></i> {{ event.event_date.strftime('%b %d, %Y · %I:%M %p') }}</div>
+              <div><i class="bi bi-geo-alt me-1 text-primary"></i> {{ event.venue }}</div>
+            </div>
+            <a href="{{ url_for('public.event_detail', slug=event.slug) }}" class="btn cs-btn-soft btn-sm w-100">View Event Details</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="cs-card p-5 text-center">
+          <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+          <h5 class="fw-bold">No matching events found</h5>
+          <p class="text-muted small mb-3">Try clearing your search filters to view all campus opportunities.</p>
+          <a href="{{ url_for('public.events') }}" class="btn cs-btn-soft btn-sm">Reset Filters</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

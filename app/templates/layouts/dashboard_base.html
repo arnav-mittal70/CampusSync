@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="cs-dashboard-wrapper">
+  <!-- Mobile Backdrop -->
+  <div id="csSidebarBackdrop" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none" style="z-index: 1035;"></div>
+
+  <!-- Sidebar -->
+  <aside id="csSidebar" class="cs-sidebar p-3">
+    <div class="d-flex align-items-center justify-content-between px-2 pb-3 mb-3 border-bottom">
+      <a href="{{ url_for('public.index') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width:36px;height:36px;background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </span>
+        <div>
+          <div class="fw-bold font-display text-body lh-1">CampusSync</div>
+          <small class="text-muted" style="font-size: 0.7rem;">{{ current_user.role|title }} Workspace</small>
+        </div>
+      </a>
+      <button class="btn btn-sm btn-link d-lg-none text-muted" data-sidebar-toggle><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <nav class="d-flex flex-column gap-1 flex-grow-1 overflow-auto">
+      {% block sidebar_links %}{% endblock %}
+    </nav>
+
+    <div class="pt-3 mt-3 border-top">
+      <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="cs-nav-link w-100 border-0 bg-transparent text-danger">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="cs-main-content">
+    <header class="cs-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" data-sidebar-toggle>
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <h6 class="mb-0 fw-semibold d-none d-sm-block">{% block page_title %}Dashboard{% endblock %}</h6>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <a href="{{ url_for('public.events') }}" class="btn btn-sm cs-btn-soft d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-compass"></i> Explore Campus
+        </a>
+
+        <button class="btn btn-sm btn-outline-secondary rounded-circle" style="width:36px;height:36px;" data-theme-toggle title="Toggle Light/Dark Mode">
+          <i data-theme-icon class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <!-- Notifications Dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary rounded-circle position-relative" style="width:36px;height:36px;" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-bell"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">
+                {{ unread_notifications_count }}
+              </span>
+            {% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end shadow-lg border p-0" style="width: 320px;">
+            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+              <span class="fw-semibold small">Notifications</span>
+              {% if unread_notifications_count > 0 %}
+                <form action="{{ url_for('public.mark_notifications_read') }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">Mark all read</button>
+                </form>
+              {% endif %}
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+              {% for n in recent_notifications %}
+                <a href="{{ n.link or '#' }}" class="list-group-item list-group-item-action py-2 px-3 {% if not n.is_read %}bg-primary bg-opacity-10{% endif %}">
+                  <div class="fw-semibold small">{{ n.title }}</div>
+                  <div class="text-muted" style="font-size:0.78rem;">{{ n.message }}</div>
+                </a>
+              {% else %}
+                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- User Pill -->
+        <div class="d-flex align-items-center gap-2 ps-2 border-start">
+          {% if current_user.avatar_url %}
+            <img src="{{ url_for('static', filename=current_user.avatar_url) }}" alt="Avatar" class="cs-avatar">
+          {% else %}
+            <span class="cs-avatar">{{ current_user.initials }}</span>
+          {% endif %}
+          <div class="d-none d-md-block lh-sm">
+            <div class="small fw-semibold">{{ current_user.full_name }}</div>
+            <div class="text-muted" style="font-size: 0.72rem;">{{ current_user.role|title }}</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3 p-md-4 flex-grow-1">
+      {% block dashboard_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

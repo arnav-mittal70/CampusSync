@@ -1,0 +1,29 @@
+{% extends "student/student_base.html" %}
+{% block title %}Settings — CampusSync{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-3">Change Password</h5>
+      <form method="post" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Current Password</label>
+          <input type="password" name="current_password" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">New Password</label>
+          <input type="password" name="new_password" class="form-control" minlength="6" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Confirm New Password</label>
+          <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn cs-btn-primary">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

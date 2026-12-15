@@ -1,0 +1,26 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Registrations — CampusSync{% endblock %}
+{% block page_title %}Monitor Registrations{% endblock %}
+
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">Platform Registrations</h4>
+<div class="cs-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table cs-table mb-0">
+      <thead><tr><th>Student</th><th>Event</th><th>Status</th><th>Registered</th></tr></thead>
+      <tbody>
+        {% for r in registrations %}
+          <tr>
+            <td class="small fw-semibold">{{ r.user.full_name }}</td>
+            <td class="small">{{ r.event.title }}</td>
+            <td><span class="badge text-bg-light border text-dark">{{ r.status|title }}</span></td>
+            <td class="small text-muted">{{ r.registered_at.strftime('%b %d, %Y') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center py-4 text-muted">No registrations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

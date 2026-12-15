@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden — CampusSync{% endblock %}
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4">
+  <div class="cs-card p-5 text-center" style="max-width: 480px;">
+    <div class="cs-icon-box bg-danger bg-opacity-10 text-danger mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+      <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <h2 class="fw-bold">Access Restricted (403)</h2>
+    <p class="text-muted mb-4">You do not have permission to access this resource. Please sign in with an authorized role.</p>
+    <a href="{{ url_for('public.index') }}" class="btn cs-btn-primary">Return Home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block sidebar_links %}
+<a href="{{ url_for('organization.dashboard') }}" class="cs-nav-link {% if request.endpoint == 'organization.dashboard' %}active{% endif %}">
+  <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+</a>
+<a href="{{ url_for('organization.create_event') }}" class="cs-nav-link {% if request.endpoint == 'organization.create_event' %}active{% endif %}">
+  <i class="bi bi-plus-circle-fill"></i><span>Create Event</span>
+</a>
+<a href="{{ url_for('organization.manage_events') }}" class="cs-nav-link {% if request.endpoint in ('organization.manage_events', 'organization.edit_event') %}active{% endif %}">
+  <i class="bi bi-calendar2-week-fill"></i><span>Manage Events</span>
+</a>
+<a href="{{ url_for('organization.registrations') }}" class="cs-nav-link {% if request.endpoint == 'organization.registrations' %}active{% endif %}">
+  <i class="bi bi-person-lines-fill"></i><span>Registrations</span>
+</a>
+<a href="{{ url_for('organization.attendance') }}" class="cs-nav-link {% if request.endpoint == 'organization.attendance' %}active{% endif %}">
+  <i class="bi bi-qr-code-scan"></i><span>Attendance</span>
+</a>
+<a href="{{ url_for('organization.contributions') }}" class="cs-nav-link {% if request.endpoint == 'organization.contributions' %}active{% endif %}">
+  <i class="bi bi-award-fill"></i><span>Contributions</span>
+</a>
+<a href="{{ url_for('organization.certificates') }}" class="cs-nav-link {% if request.endpoint == 'organization.certificates' %}active{% endif %}">
+  <i class="bi bi-patch-check-fill"></i><span>Certificates</span>
+</a>
+<a href="{{ url_for('organization.communities') }}" class="cs-nav-link {% if request.endpoint == 'organization.communities' %}active{% endif %}">
+  <i class="bi bi-people-fill"></i><span>Communities</span>
+</a>
+<a href="{{ url_for('organization.settings') }}" class="cs-nav-link {% if request.endpoint == 'organization.settings' %}active{% endif %}">
+  <i class="bi bi-gear-fill"></i><span>Settings</span>
+</a>
+{% endblock %}

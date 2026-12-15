@@ -1,0 +1,59 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Certificates — CampusSync{% endblock %}
+{% block page_title %}Digital Certificates{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-2">Issue Event Certificates</h5>
+      <p class="small text-muted mb-3">Generates verified ReportLab PDF certificates for all attendees marked present.</p>
+      <form method="post" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Select Event *</label>
+          <select name="event_id" class="form-select" required>
+            {% for ev in events %}
+              <option value="{{ ev.id }}">{{ ev.title }} ({{ ev.attendance_count }} present)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Certificate Title *</label>
+          <input type="text" name="title" class="form-control" value="Certificate of Participation" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Authorized Signatory *</label>
+          <input type="text" name="signatory" class="form-control" value="{{ current_user.full_name }}" required>
+        </div>
+        <button type="submit" class="btn cs-btn-primary w-100">Issue Certificates</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="cs-card overflow-hidden">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Issued Certificates ({{ certificates|length }})</h6></div>
+      <div class="table-responsive">
+        <table class="table cs-table mb-0">
+          <thead><tr><th>Recipient</th><th>Event</th><th>Certificate ID</th><th class="text-end">PDF</th></tr></thead>
+          <tbody>
+            {% for c in certificates %}
+              <tr>
+                <td class="small fw-semibold">{{ c.recipient_name }}</td>
+                <td class="small text-muted">{{ c.event_name }}</td>
+                <td><code class="small">{{ c.certificate_code }}</code></td>
+                <td class="text-end">
+                  <a href="{{ url_for('organization.download_certificate', cert_id=c.id) }}" class="btn btn-sm cs-btn-soft"><i class="bi bi-download"></i></a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center py-4 text-muted">No certificates issued yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

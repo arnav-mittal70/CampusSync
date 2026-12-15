@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block body %}
+<nav class="navbar navbar-expand-lg cs-navbar sticky-top py-2">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.index') }}">
+      <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white shadow-sm" style="width:36px;height:36px;background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </span>
+      <span class="fw-bold font-display fs-5 tracking-tight">CampusSync</span>
+    </a>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="publicNavbar">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item"><a class="nav-link fw-medium {% if request.endpoint == 'public.events' %}active{% endif %}" href="{{ url_for('public.events') }}">Explore Events</a></li>
+        <li class="nav-item"><a class="nav-link fw-medium {% if request.endpoint == 'public.communities' %}active{% endif %}" href="{{ url_for('public.communities') }}">Communities</a></li>
+        <li class="nav-item"><a class="nav-link fw-medium {% if request.endpoint == 'public.leaderboard' %}active{% endif %}" href="{{ url_for('public.leaderboard') }}">Leaderboard</a></li>
+        <li class="nav-item"><a class="nav-link fw-medium {% if request.endpoint == 'public.verify_certificate' %}active{% endif %}" href="{{ url_for('public.verify_certificate') }}">Verify Certificate</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
+        <button class="btn btn-sm btn-outline-secondary rounded-circle border" style="width:36px;height:36px;" data-theme-toggle title="Toggle Theme">
+          <i data-theme-icon class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn cs-btn-primary btn-sm">Admin Console</a>
+          {% elif current_user.is_organization %}
+            <a href="{{ url_for('organization.dashboard') }}" class="btn cs-btn-primary btn-sm">Org Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn cs-btn-primary btn-sm">My Dashboard</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-secondary fw-semibold px-3 rounded-3">Sign In</a>
+          <a href="{{ url_for('auth.register_student') }}" class="btn btn-sm cs-btn-primary">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="cs-animate-in">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-top py-5 mt-5" style="background-color: var(--cs-surface);">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width:32px;height:32px;background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </span>
+          <span class="fw-bold font-display fs-5">CampusSync</span>
+        </div>
+        <p class="fw-semibold small mb-1">One Campus. Every Opportunity.</p>
+        <p class="text-muted small mb-0">Discover. Participate. Achieve. Grow. The unified platform connecting students, clubs, and campus leadership.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="fw-bold small text-uppercase text-muted mb-3">Platform</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.events') }}" class="text-decoration-none text-muted">Browse Events</a></li>
+          <li><a href="{{ url_for('public.communities') }}" class="text-decoration-none text-muted">Communities</a></li>
+          <li><a href="{{ url_for('public.leaderboard') }}" class="text-decoration-none text-muted">Leaderboard</a></li>
+          <li><a href="{{ url_for('public.verify_certificate') }}" class="text-decoration-none text-muted">Verify Certificate</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold small text-uppercase text-muted mb-3">Get Started</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('auth.register_student') }}" class="text-decoration-none text-muted">Student Sign Up</a></li>
+          <li><a href="{{ url_for('auth.register_organization') }}" class="text-decoration-none text-muted">Register Organization</a></li>
+          <li><a href="{{ url_for('auth.login') }}" class="text-decoration-none text-muted">Account Login</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="fw-bold small text-uppercase text-muted mb-3">Campus Trust</h6>
+        <p class="text-muted small mb-2">QR-verified attendance, automated ReportLab PDF credentials, and real-time contribution portfolios.</p>
+        <span class="cs-badge-soft bg-success bg-opacity-10 text-success"><i class="bi bi-shield-check"></i> Verified Credentials</span>
+      </div>
+    </div>
+    <hr class="my-4" style="border-color: var(--cs-border);">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+      <span>&copy; 2026 CampusSync. All rights reserved.</span>
+      <span>Discover. Participate. Achieve. Grow.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

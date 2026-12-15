@@ -1,0 +1,30 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block sidebar_links %}
+<a href="{{ url_for('student.dashboard') }}" class="cs-nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+  <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+</a>
+<a href="{{ url_for('public.events') }}" class="cs-nav-link">
+  <i class="bi bi-compass-fill"></i><span>Explore Events</span>
+</a>
+<a href="{{ url_for('student.registrations') }}" class="cs-nav-link {% if request.endpoint == 'student.registrations' %}active{% endif %}">
+  <i class="bi bi-ticket-perforated-fill"></i><span>My Registrations</span>
+</a>
+<a href="{{ url_for('student.attendance') }}" class="cs-nav-link {% if request.endpoint in ('student.attendance', 'student.qr_checkin') %}active{% endif %}">
+  <i class="bi bi-qr-code-scan"></i><span>My Attendance</span>
+</a>
+<a href="{{ url_for('student.certificates') }}" class="cs-nav-link {% if request.endpoint == 'student.certificates' %}active{% endif %}">
+  <i class="bi bi-patch-check-fill"></i><span>My Certificates</span>
+</a>
+<a href="{{ url_for('student.communities') }}" class="cs-nav-link {% if request.endpoint == 'student.communities' %}active{% endif %}">
+  <i class="bi bi-people-fill"></i><span>Communities</span>
+</a>
+<a href="{{ url_for('student.achievements') }}" class="cs-nav-link {% if request.endpoint == 'student.achievements' %}active{% endif %}">
+  <i class="bi bi-trophy-fill"></i><span>My Achievements</span>
+</a>
+<a href="{{ url_for('student.profile') }}" class="cs-nav-link {% if request.endpoint == 'student.profile' %}active{% endif %}">
+  <i class="bi bi-person-badge-fill"></i><span>My Profile</span>
+</a>
+<a href="{{ url_for('student.settings') }}" class="cs-nav-link {% if request.endpoint == 'student.settings' %}active{% endif %}">
+  <i class="bi bi-gear-fill"></i><span>Settings</span>
+</a>
+{% endblock %}

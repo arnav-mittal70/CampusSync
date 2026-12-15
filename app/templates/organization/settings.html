@@ -1,0 +1,74 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Organization Settings — CampusSync{% endblock %}
+{% block page_title %}Organization Settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-3">Organization Profile</h5>
+      <form method="post" enctype="multipart/form-data" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Organization Name</label>
+            <input type="text" name="name" value="{{ org.name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Type</label>
+            <input type="text" name="org_type" value="{{ org.org_type }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Coordinator Name</label>
+            <input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Faculty Advisor</label>
+            <input type="text" name="faculty_advisor" value="{{ org.faculty_advisor or '' }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Tagline</label>
+            <input type="text" name="tagline" value="{{ org.tagline or '' }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="3">{{ org.description or '' }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Website</label>
+            <input type="url" name="website" value="{{ org.website or '' }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Organization Logo</label>
+            <input type="file" name="logo" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <button type="submit" class="btn cs-btn-primary mt-4">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-1">Change Password</h5>
+      <p class="small text-muted mb-3">Update your organization coordinator login credentials.</p>
+      <form method="post" action="{{ url_for('organization.change_password') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Current Password</label>
+          <input type="password" name="current_password" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">New Password</label>
+          <input type="password" name="new_password" class="form-control" minlength="6" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Confirm New Password</label>
+          <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn cs-btn-soft w-100">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

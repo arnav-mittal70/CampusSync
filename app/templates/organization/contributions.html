@@ -1,0 +1,89 @@
+{% extends "organization/org_base.html" %}
+{% block title %}Contributions — CampusSync{% endblock %}
+{% block page_title %}Record Contributions{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="cs-card p-4">
+      <h5 class="fw-bold mb-3">Award Verified Points</h5>
+      <form method="post" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Student *</label>
+          <select name="user_id" class="form-select" required>
+            {% for s in students %}
+              <option value="{{ s.id }}">{{ s.full_name }} ({{ s.email }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Contribution Type *</label>
+          <select name="contribution_type" class="form-select" id="ctypeSelect" onchange="updateDefaultPts()">
+            {% for key, info in contribution_types.items() %}
+              <option value="{{ key }}" data-pts="{{ info.default_points }}">{{ info.label }} (+{{ info.default_points }} default)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Related Event (Optional)</label>
+          <select name="event_id" class="form-select">
+            <option value="">General Organization Contribution</option>
+            {% for ev in events %}
+              <option value="{{ ev.id }}">{{ ev.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. 1st Place Winner or Lead Volunteer" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Points *</label>
+          <input type="number" name="points" id="pointsInput" class="form-control" value="35" min="1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn cs-btn-primary w-100">Record Contribution</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cs-card overflow-hidden">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Awarded Contributions ({{ records|length }})</h6></div>
+      <div class="table-responsive">
+        <table class="table cs-table mb-0">
+          <thead><tr><th>Student</th><th>Contribution</th><th>Points</th></tr></thead>
+          <tbody>
+            {% for rec in records %}
+              <tr>
+                <td class="small fw-semibold">{{ rec.user.full_name }}</td>
+                <td class="small">
+                  <div>{{ rec.title }}</div>
+                  <div class="text-muted" style="font-size:0.75rem;">{{ rec.contribution_type|title }} · {{ rec.awarded_at.strftime('%b %d, %Y') }}</div>
+                </td>
+                <td><span class="badge text-bg-success">+{{ rec.points }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center py-4 text-muted">No contributions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function updateDefaultPts() {
+  const sel = document.getElementById('ctypeSelect');
+  const pts = sel.options[sel.selectedIndex].dataset.pts;
+  if (pts) document.getElementById('pointsInput').value = pts;
+}
+updateDefaultPts();
+</script>
+{% endblock %}
