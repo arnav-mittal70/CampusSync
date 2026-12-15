@@ -20,3 +20,7 @@ htmlcov/
 .env
 .venv/
 .venv-wsl/
+
+# Vim temporary files
+*.swp
+*.swo
