@@ -77,11 +77,14 @@ def create_app(config_name: str | None = None) -> Flask:
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
-    # Create tables & seed demo data on first run (non-testing)
+    # Create tables & seed demo data
     with app.app_context():
         db.create_all()
-        if not app.config.get("TESTING"):
+
+        # Seed demo data only in development
+        if app.config.get("DEBUG") and not app.config.get("TESTING"):
             from app.utils.seed import seed_database
+
             seed_database()
 
     return app
