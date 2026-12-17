@@ -50,11 +50,17 @@
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Password *</label>
-              <input type="password" name="password" class="form-control" minlength="6" required>
+              <div class="input-group">
+                <input type="password" id="regOrgPw" name="password" class="form-control" minlength="6" required>
+                <button class="btn btn-outline-secondary" type="button" data-pw-toggle="regOrgPw" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              </div>
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Confirm Password *</label>
-              <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+              <div class="input-group">
+                <input type="password" id="regOrgPwConfirm" name="confirm_password" class="form-control" minlength="6" required>
+                <button class="btn btn-outline-secondary" type="button" data-pw-toggle="regOrgPwConfirm" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              </div>
             </div>
           </div>
           <button type="submit" class="btn cs-btn-primary w-100 py-2 mt-4">Register Organization</button>

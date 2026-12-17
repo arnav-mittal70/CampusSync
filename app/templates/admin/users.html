@@ -3,30 +3,41 @@
 {% block page_title %}User Management{% endblock %}
 
 {% block dashboard_content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h4 class="fw-bold mb-0">Platform Users</h4>
-  <div class="btn-group btn-group-sm">
-    <a href="{{ url_for('admin.users') }}" class="btn {% if not role_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
-    <a href="{{ url_for('admin.users', role='student') }}" class="btn {% if role_filter == 'student' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Students</a>
-    <a href="{{ url_for('admin.users', role='organization') }}" class="btn {% if role_filter == 'organization' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Organizations</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Platform Users</h4>
+    <p class="text-muted small mb-0">Manage student, organization, and administrator accounts.</p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <input type="search" class="form-control form-control-sm" style="width: 220px;" placeholder="Filter users..." data-table-filter="#adminUsersTable">
+    <div class="btn-group btn-group-sm">
+      <a href="{{ url_for('admin.users') }}" class="btn {% if not role_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="{{ url_for('admin.users', role='student') }}" class="btn {% if role_filter == 'student' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Students</a>
+      <a href="{{ url_for('admin.users', role='organization') }}" class="btn {% if role_filter == 'organization' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Organizations</a>
+    </div>
   </div>
 </div>
 
 <div class="cs-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table cs-table mb-0">
+    <table id="adminUsersTable" class="table cs-table mb-0">
       <thead><tr><th>User</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr></thead>
       <tbody>
         {% for u in users %}
           <tr>
             <td>
-              <div class="fw-semibold small">{{ u.full_name }}</div>
-              <div class="text-muted" style="font-size:0.75rem;">{{ u.email }}</div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="cs-avatar" style="width:32px;height:32px;font-size:0.74rem;">{{ u.initials }}</span>
+                <div>
+                  <div class="fw-semibold small">{{ u.full_name }}</div>
+                  <div class="text-muted" style="font-size:0.75rem;">{{ u.email }}</div>
+                </div>
+              </div>
             </td>
-            <td><span class="badge text-bg-light border text-dark">{{ u.role|title }}</span></td>
+            <td><span class="cs-badge-soft bg-secondary bg-opacity-10 text-body">{{ u.role|title }}</span></td>
             <td>
-              {% if u.is_active %}<span class="badge text-bg-success">Active</span>
-              {% else %}<span class="badge text-bg-danger">Deactivated</span>{% endif %}
+              {% if u.is_active %}<span class="cs-badge-soft bg-success bg-opacity-10 text-success">Active</span>
+              {% else %}<span class="cs-badge-soft bg-danger bg-opacity-10 text-danger">Deactivated</span>{% endif %}
             </td>
             <td class="text-end">
               {% if u.id != current_user.id %}
@@ -39,6 +50,8 @@
               {% endif %}
             </td>
           </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center py-5 text-muted">No users found.</td></tr>
         {% endfor %}
       </tbody>
     </table>

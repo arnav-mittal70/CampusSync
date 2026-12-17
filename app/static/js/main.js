@@ -60,6 +60,36 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // 5. Password visibility toggle
+  document.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-pw-toggle");
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      const icon = btn.querySelector("i");
+      if (icon) {
+        icon.className = isPassword ? "bi bi-eye-slash" : "bi bi-eye";
+      }
+      btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+    });
+  });
+
+  // 6. Lightweight client-side table search filter
+  document.querySelectorAll("[data-table-filter]").forEach((input) => {
+    const tableSelector = input.getAttribute("data-table-filter");
+    const table = document.querySelector(tableSelector);
+    if (!table) return;
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(q) ? "" : "none";
+      });
+    });
+  });
 });
 
 function copyText(text, label = "Link copied!") {

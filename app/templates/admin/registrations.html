@@ -3,17 +3,24 @@
 {% block page_title %}Monitor Registrations{% endblock %}
 
 {% block dashboard_content %}
-<h4 class="fw-bold mb-4">Platform Registrations</h4>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Platform Registrations</h4>
+    <p class="text-muted small mb-0">Recent student event registrations across campus.</p>
+  </div>
+  <input type="search" class="form-control form-control-sm" style="width: 240px;" placeholder="Filter registrations..." data-table-filter="#adminRegsTable">
+</div>
+
 <div class="cs-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table cs-table mb-0">
+    <table id="adminRegsTable" class="table cs-table mb-0">
       <thead><tr><th>Student</th><th>Event</th><th>Status</th><th>Registered</th></tr></thead>
       <tbody>
         {% for r in registrations %}
           <tr>
             <td class="small fw-semibold">{{ r.user.full_name }}</td>
             <td class="small">{{ r.event.title }}</td>
-            <td><span class="badge text-bg-light border text-dark">{{ r.status|title }}</span></td>
+            <td><span class="cs-badge-soft {% if r.status == 'approved' %}bg-success bg-opacity-10 text-success{% elif r.status == 'pending' %}bg-warning bg-opacity-10 text-warning{% else %}bg-secondary bg-opacity-10 text-secondary{% endif %}">{{ r.status|title }}</span></td>
             <td class="small text-muted">{{ r.registered_at.strftime('%b %d, %Y') }}</td>
           </tr>
         {% else %}

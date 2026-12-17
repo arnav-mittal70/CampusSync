@@ -3,10 +3,17 @@
 {% block page_title %}Organization Verification{% endblock %}
 
 {% block dashboard_content %}
-<h4 class="fw-bold mb-4">Registered Organizations</h4>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Registered Organizations</h4>
+    <p class="text-muted small mb-0">Verify clubs and societies before they publish campus events.</p>
+  </div>
+  <input type="search" class="form-control form-control-sm" style="width: 240px;" placeholder="Search organizations..." data-table-filter="#adminOrgsTable">
+</div>
+
 <div class="cs-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table cs-table mb-0">
+    <table id="adminOrgsTable" class="table cs-table mb-0">
       <thead><tr><th>Organization</th><th>Coordinator</th><th>Status</th><th class="text-end">Action</th></tr></thead>
       <tbody>
         {% for org in organizations %}
@@ -15,10 +22,10 @@
               <div class="fw-semibold small">{{ org.name }}</div>
               <div class="text-muted" style="font-size:0.75rem;">{{ org.org_type }}</div>
             </td>
-            <td class="small">{{ org.user.full_name }} ({{ org.user.email }})</td>
+            <td class="small">{{ org.user.full_name }} <span class="text-muted">({{ org.user.email }})</span></td>
             <td>
-              {% if org.is_verified %}<span class="badge text-bg-primary">Verified</span>
-              {% else %}<span class="badge text-bg-warning">Unverified</span>{% endif %}
+              {% if org.is_verified %}<span class="cs-badge-soft bg-primary bg-opacity-10 text-primary"><i class="bi bi-patch-check-fill"></i>Verified</span>
+              {% else %}<span class="cs-badge-soft bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i>Unverified</span>{% endif %}
             </td>
             <td class="text-end">
               <form action="{{ url_for('admin.toggle_verify_org', org_id=org.id) }}" method="post">
@@ -29,6 +36,8 @@
               </form>
             </td>
           </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center py-5 text-muted">No organizations registered yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
