@@ -311,22 +311,67 @@ def test_dynamic_qr_image_and_vercel_strip_api_prefix(app, client, monkeypatch):
     assert qr_resp.mimetype == "image/png"
     assert qr_resp.data[:8] == b"\x89PNG\r\n\x1a\n"
 
-    captured_paths = []
+    captured = []
 
     def dummy_wsgi(environ, start_response):
-        captured_paths.append(environ["PATH_INFO"])
+        captured.append((environ["PATH_INFO"], environ.get("QUERY_STRING", "")))
         return [b"ok"]
 
     wrapped = StripApiPrefix(dummy_wsgi)
-    for raw, expected in [
-        ("/api/index", "/"),
-        ("/api/index.py", "/"),
-        ("/api/events", "/events"),
-        ("/api/index/auth/login", "/auth/login"),
-        ("/events", "/events"),
+    # Vercel rewrite ?__path=... cases (preserving original query params)
+    for raw_path, raw_qs, exp_path, exp_qs in [
+        ("/api/index", "__path=/", "/", ""),
+        ("/api/index", "__path=/auth/login", "/auth/login", ""),
+        ("/api/index", "__path=/events&q=ai&category=tech-ai", "/events", "q=ai&category=tech-ai"),
+        ("/api/index", "__path=/static/css/style.css", "/static/css/style.css", ""),
+        ("/api/index", "", "/", ""),
+        ("/api/index.py", "", "/", ""),
+        ("/api/events", "", "/events", ""),
+        ("/api/index/auth/login", "", "/auth/login", ""),
+        ("/events", "status=upcoming", "/events", "status=upcoming"),
     ]:
-        wrapped({"PATH_INFO": raw}, lambda *a: None)
-        assert captured_paths[-1] == expected
+        wrapped({"PATH_INFO": raw_path, "QUERY_STRING": raw_qs}, lambda *a: None)
+        assert captured[-1] == (exp_path, exp_qs)
+
+
+def test_public_auth_and_static_routes_render_distinct_content(client):
+    home = client.get("/")
+    assert home.status_code == 200
+    assert b"One Campus." in home.data
+
+    login = client.get("/auth/login")
+    assert login.status_code == 200
+    assert b"Welcome Back" in login.data
+    assert b"name=\"email\"" in login.data
+    assert b"Live Campus Telemetry" not in login.data  # Not homepage hero
+
+    s_reg = client.get("/auth/register/student")
+    assert s_reg.status_code == 200
+    assert b"Create Your Student Profile" in s_reg.data
+
+    o_reg = client.get("/auth/register/organization")
+    assert o_reg.status_code == 200
+    assert b"Register Your Organization" in o_reg.data
+
+    events = client.get("/events")
+    assert events.status_code == 200
+    assert b"Explore Campus Events" in events.data
+
+    comms = client.get("/communities")
+    assert comms.status_code == 200
+    assert b"Student Communities" in comms.data
+
+    lb = client.get("/leaderboard")
+    assert lb.status_code == 200
+    assert b"Campus Engagement Leaderboard" in lb.data
+
+    css = client.get("/static/css/style.css")
+    assert css.status_code == 200
+    assert b"--cs-primary" in css.data
+
+    js = client.get("/static/js/main.js")
+    assert js.status_code == 200
+    assert b"campussync_theme" in js.data
 
 
 def test_organization_password_change(app, client):
