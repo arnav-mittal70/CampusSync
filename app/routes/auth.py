@@ -43,8 +43,15 @@ def login():
         flash(f"Welcome back, {user.full_name}!", "success")
 
         next_page = request.args.get("next")
-        if next_page and urlparse(next_page).netloc == "":
-            return redirect(next_page)
+        if next_page:
+            parsed = urlparse(next_page)
+            if (
+                not parsed.scheme
+                and not parsed.netloc
+                and next_page.startswith("/")
+                and not next_page.startswith("//")
+            ):
+                return redirect(next_page)
         return _redirect_for_role(user)
 
     return render_template("auth/login.html")

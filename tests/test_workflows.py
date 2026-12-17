@@ -250,15 +250,83 @@ def test_demo_buttons_hidden_when_debug_false_and_csrf_enforced(app, client):
     app.config["WTF_CSRF_ENABLED"] = False
 
 
-def test_production_config_requires_env_secrets(monkeypatch):
+def test_production_config_requires_env_secrets_and_normalizes_neon_url(monkeypatch):
+    from config import normalize_database_url, ProductionConfig
+
+    assert (
+        normalize_database_url("postgres://user:pass@ep-demo.neon.tech/neondb?sslmode=require")
+        == "postgresql+psycopg://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+    )
+    assert (
+        normalize_database_url("postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require")
+        == "postgresql+psycopg://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+    )
+
     monkeypatch.delenv("SECRET_KEY", raising=False)
-    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         create_app("production")
 
     monkeypatch.setenv("SECRET_KEY", "a-very-strong-production-secret-key-1234")
-    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD"):
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
         create_app("production")
+
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///local.db")
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        ProductionConfig.validate()
+
+
+def test_dynamic_qr_image_and_vercel_strip_api_prefix(app, client, monkeypatch):
+    import sys
+
+    monkeypatch.setattr("app.create_app", lambda *a, **kw: app)
+    sys.modules.pop("api.index", None)
+    from api.index import StripApiPrefix
+
+    with app.app_context():
+        cat = Category.query.first()
+        org_user = User(email="qrorg@test.edu", full_name="QR Org", role="organization", is_active=True)
+        org_user.set_password("OrgPass123")
+        db.session.add(org_user)
+        db.session.flush()
+        org = Organization(user_id=org_user.id, name="QR Club", org_type="Club", is_verified=True)
+        db.session.add(org)
+        db.session.flush()
+        ev = Event(
+            organization_id=org.id,
+            category_id=cat.id,
+            title="QR Endpoint Event",
+            slug="qr-endpoint-event",
+            description="Testing dynamic QR PNG endpoint",
+            venue="Auditorium",
+            event_date=datetime.now(timezone.utc) + timedelta(days=5),
+            registration_deadline=datetime.now(timezone.utc) + timedelta(days=4),
+        )
+        db.session.add(ev)
+        db.session.commit()
+        ev_id = ev.id
+
+    qr_resp = client.get(f"/events/{ev_id}/qr.png")
+    assert qr_resp.status_code == 200
+    assert qr_resp.mimetype == "image/png"
+    assert qr_resp.data[:8] == b"\x89PNG\r\n\x1a\n"
+
+    captured_paths = []
+
+    def dummy_wsgi(environ, start_response):
+        captured_paths.append(environ["PATH_INFO"])
+        return [b"ok"]
+
+    wrapped = StripApiPrefix(dummy_wsgi)
+    for raw, expected in [
+        ("/api/index", "/"),
+        ("/api/index.py", "/"),
+        ("/api/events", "/events"),
+        ("/api/index/auth/login", "/auth/login"),
+        ("/events", "/events"),
+    ]:
+        wrapped({"PATH_INFO": raw}, lambda *a: None)
+        assert captured_paths[-1] == expected
 
 
 def test_organization_password_change(app, client):

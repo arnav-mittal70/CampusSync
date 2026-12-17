@@ -25,9 +25,7 @@
           {% if selected_event.qr_active %}Active{% else %}Paused{% endif %}
         </span>
       </div>
-      {% if selected_event.qr_code_path %}
-        <img src="{{ url_for('static', filename=selected_event.qr_code_path) }}" class="img-fluid rounded-3 border p-2 bg-white mb-3" style="max-width: 210px;" alt="Event QR Code">
-      {% endif %}
+      <img src="{{ url_for('public.event_qr_image', event_id=selected_event.id) }}" class="img-fluid rounded-3 border p-2 bg-white mb-3" style="max-width: 210px;" alt="Event QR Code">
       <div class="small text-muted mb-3">
         Token: <code>{{ selected_event.qr_token }}</code>
       </div>

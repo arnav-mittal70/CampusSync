@@ -6,15 +6,36 @@ from dotenv import load_dotenv
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, ".env"))
 
+IS_VERCEL = os.environ.get("VERCEL") == "1" or bool(os.environ.get("VERCEL_ENV"))
+
+
+def normalize_database_url(url: str | None) -> str | None:
+    """Normalize PostgreSQL URLs to use the psycopg (v3) SQLAlchemy dialect."""
+    if not url:
+        return None
+    url = url.strip()
+    if not url:
+        return None
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or (
-        "sqlite:///" + os.path.join(basedir, "instance", "campussync.db")
-    )
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(
+        os.environ.get("DATABASE_URL")
+    ) or ("sqlite:///" + os.path.join(basedir, "instance", "campussync.db"))
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {"pool_pre_ping": True, "pool_recycle": 300}
+        if SQLALCHEMY_DATABASE_URI.startswith("postgresql")
+        else {}
+    )
 
     # Session & Cookie Security
     SESSION_COOKIE_HTTPONLY = True
@@ -32,13 +53,13 @@ class Config:
 
     UPLOAD_FOLDER = (
         os.path.join(tempfile.gettempdir(), "campussync_uploads")
-        if os.environ.get("VERCEL") == "1"
+        if IS_VERCEL
         else os.path.join(basedir, "app", "static", "uploads")
     )
 
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
-    # Admin Seed Credentials
+    # Admin Seed Credentials (used only in development seeding)
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@campussync.edu")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
@@ -53,17 +74,20 @@ class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
 
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL"))
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 300}
+
     SESSION_COOKIE_SECURE = (
         os.environ.get("SESSION_COOKIE_SECURE", "true").lower() == "true"
     )
 
-    @staticmethod
-    def validate():
+    @classmethod
+    def validate(cls):
         secret = os.environ.get("SECRET_KEY", "").strip()
-
         if (
             not secret
             or secret == "change-this-to-a-secure-random-key"
+            or secret == "replace-with-a-64-char-random-hex-string"
             or len(secret) < 16
         ):
             raise RuntimeError(
@@ -72,13 +96,14 @@ class ProductionConfig(Config):
                 "random value (at least 16 characters)."
             )
 
-        admin_pw = os.environ.get("ADMIN_PASSWORD", "").strip()
-
-        if not admin_pw or len(admin_pw) < 8:
+        db_url = normalize_database_url(os.environ.get("DATABASE_URL"))
+        if not db_url or db_url.startswith("sqlite:"):
             raise RuntimeError(
-                "Production configuration error: ADMIN_PASSWORD "
-                "environment variable must be set (at least 8 characters)."
+                "Production configuration error: DATABASE_URL "
+                "environment variable must be set to a Neon PostgreSQL connection string."
             )
+        cls.SQLALCHEMY_DATABASE_URI = db_url
+        cls.SECRET_KEY = secret
 
 
 class TestingConfig(Config):
@@ -88,6 +113,7 @@ class TestingConfig(Config):
     ADMIN_PASSWORD = "TestAdmin@Password123"
 
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False
     SERVER_NAME = "localhost"
 

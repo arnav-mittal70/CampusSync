@@ -226,7 +226,7 @@ def _validate_qr_checkin(token_val: str):
 def qr_checkin(token=None):
     token_val = (token or request.form.get("token") or "").strip()
     if token_val and ("/qr-checkin/" in token_val):
-        token_val = token_val.rstrip("/").split("/")[-1]
+        token_val = token_val.split("?")[0].rstrip("/").split("/")[-1]
 
     if request.method == "GET":
         if token is None:

@@ -1,5 +1,17 @@
+import os
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    abort,
+    send_file,
+    send_from_directory,
+    current_app,
+)
 from flask_login import current_user, login_required
 from app.extensions import db
 from app.models import (
@@ -16,6 +28,7 @@ from app.models import (
     Notification,
 )
 from app.services.points_service import get_achievement_level, get_student_badges, get_leaderboard
+from app.services.qr_service import generate_qr_bytes
 
 public_bp = Blueprint("public", __name__)
 
@@ -218,3 +231,36 @@ def mark_notifications_read():
     db.session.commit()
     flash("All notifications marked as read.", "success")
     return redirect(request.referrer or url_for("public.index"))
+
+
+@public_bp.route("/events/<int:event_id>/qr.png")
+def event_qr_image(event_id):
+    """Serve event QR check-in image dynamically in-memory (serverless-safe)."""
+    event = db.session.get(Event, event_id)
+    if not event:
+        abort(404)
+    checkin_url = url_for("student.qr_checkin", token=event.qr_token, _external=True)
+    buf = generate_qr_bytes(checkin_url)
+    response = send_file(buf, mimetype="image/png")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@public_bp.route("/media/<path:filepath>")
+def media_file(filepath):
+    """Serve uploaded media from UPLOAD_FOLDER with fallback to static folder."""
+    rel = filepath.lstrip("/")
+    if rel.startswith("uploads/"):
+        rel = rel[len("uploads/"):]
+    upload_root = os.path.abspath(current_app.config["UPLOAD_FOLDER"])
+    candidate = os.path.abspath(os.path.join(upload_root, rel))
+    if candidate.startswith(upload_root) and os.path.isfile(candidate):
+        return send_from_directory(upload_root, rel)
+
+    static_root = os.path.abspath(current_app.static_folder)
+    static_rel = f"uploads/{rel}"
+    static_candidate = os.path.abspath(os.path.join(static_root, static_rel))
+    if static_candidate.startswith(static_root) and os.path.isfile(static_candidate):
+        return send_from_directory(static_root, static_rel)
+
+    abort(404)

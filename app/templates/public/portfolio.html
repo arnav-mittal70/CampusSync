@@ -13,7 +13,7 @@
       <div class="row align-items-end g-4" style="margin-top: -54px;">
         <div class="col-md-auto text-center text-md-start">
           {% if student.avatar_url %}
-            <img src="{{ url_for('static', filename=student.avatar_url) }}" class="rounded-circle object-fit-cover shadow border border-4 border-white" style="width:112px;height:112px;" alt="{{ student.full_name }}">
+            <img src="{{ url_for('public.media_file', filepath=student.avatar_url) }}" class="rounded-circle object-fit-cover shadow border border-4 border-white" style="width:112px;height:112px;" alt="{{ student.full_name }}">
           {% else %}
             <div class="cs-avatar mx-auto mx-md-0 shadow border border-4 border-white" style="width:112px;height:112px;font-size:2.2rem;">{{ student.initials }}</div>
           {% endif %}

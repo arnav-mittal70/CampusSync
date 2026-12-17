@@ -14,7 +14,7 @@
     <div class="col-lg-8">
       <div class="cs-card overflow-hidden">
         {% if event.banner_url %}
-          <img src="{{ url_for('static', filename=event.banner_url) }}" class="w-100" style="max-height: 380px; object-fit: cover;" alt="{{ event.title }}">
+          <img src="{{ url_for('public.media_file', filepath=event.banner_url) }}" class="w-100" style="max-height: 380px; object-fit: cover;" alt="{{ event.title }}">
         {% else %}
           <div class="cs-event-banner-placeholder" style="height: 250px; border-radius: 0;">
             <i class="bi {{ event.category.icon if event.category else 'bi-calendar-event' }} display-1 position-relative" style="z-index:1;"></i>
