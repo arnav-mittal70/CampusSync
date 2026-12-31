@@ -1,3 +1,4 @@
+
 # CampusSync
 
 ### *One Campus. Every Opportunity.*
@@ -6,7 +7,7 @@
 
 **CampusSync** is a centralized, production-ready campus engagement and student community management platform. Built with **Python Flask**, **SQLAlchemy**, **Neon PostgreSQL**, and **Bootstrap 5**, it connects college students, clubs, societies, and administrators through one unified SaaS workspace.
 
-**Live Production Deployment:** [https://campus-sync-olive-kappa.vercel.app/](https://campus-sync-olive-kappa.vercel.app/)
+**Live Production Deployment:** [CampusSync](https://campus-sync-olive-kappa.vercel.app/)
 
 ---
 
@@ -44,7 +45,7 @@
 | Layer | Technology |
 | :--- | :--- |
 | **Backend** | Python, Flask 3.1, Flask-Login, Flask-WTF (CSRF), Werkzeug Security |
-| **ORM & Database** | SQLAlchemy 2.0, Flask-SQLAlchemy, **Neon PostgreSQL** (`psycopg` v3) in production, SQLite in local dev/testing |
+| **ORM & Database** | SQLAlchemy 2.0, Flask-SQLAlchemy, Neon PostgreSQL (`psycopg` v3) in production, SQLite in local dev/testing |
 | **Frontend** | HTML5, CSS3, JavaScript, Bootstrap 5.3, Bootstrap Icons, Chart.js 4 |
 | **Documents & QR** | ReportLab (PDF Certificates), `qrcode` + Pillow |
 | **Hosting** | Vercel Serverless (`vercel.json` + `api/index.py`) |
@@ -79,30 +80,77 @@ CampusSync/
 
 ## Local Development Setup
 
+### Windows (PowerShell)
+
 1. **Clone the repository**
-   ```bash
+
+   ```powershell
    git clone https://github.com/arnav-mittal70/CampusSync.git
    cd CampusSync
    ```
 
 2. **Create and activate a virtual environment**
+
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
 
 3. **Install dependencies**
+
    ```powershell
    pip install -r requirements.txt
    ```
 
 4. **Configure environment variables**
+
    Copy `.env.example` to `.env` and customize values as needed. In `development` mode, SQLite (`instance/campussync.db`) and demo seed data initialize automatically on first run.
 
 5. **Run the development server**
+
    ```powershell
    python run.py
    ```
+
+   Open `http://127.0.0.1:5000` in your browser.
+
+### Ubuntu / WSL
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/arnav-mittal70/CampusSync.git
+   cd CampusSync
+   ```
+
+2. **Create a virtual environment**
+
+   ```bash
+   python3 -m venv .venv
+   ```
+
+3. **Activate the virtual environment**
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+4. **Install dependencies**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+5. **Configure environment variables**
+
+   Copy `.env.example` to `.env` and customize values as needed. In `development` mode, SQLite (`instance/campussync.db`) and demo seed data initialize automatically on first run.
+
+6. **Run the development server**
+
+   ```bash
+   python run.py
+   ```
+
    Open `http://127.0.0.1:5000` in your browser.
 
 ---
@@ -110,17 +158,21 @@ CampusSync/
 ## Production Deployment (Vercel + Neon PostgreSQL)
 
 1. Set the following **Environment Variables** in Vercel:
+
    - `SECRET_KEY` — Strong random string (at least 16 characters)
    - `DATABASE_URL` — Neon PostgreSQL connection string (`postgresql://...?sslmode=require`)
    - `SESSION_COOKIE_SECURE` — `true`
+
 2. Deploy via Git push to `main` (configured via `vercel.json` and `api/index.py`).
 
 ---
 
 ## Running Tests
 
-```powershell
+Run the test suite using:
+
+```bash
 pytest -v
 ```
 
-The test suite verifies registration/login, capacity limits, CSRF-protected QR check-in, duplicate attendance/point prevention, ReportLab PDF generation & verification, role-based authorization, organization verification gating, admin category management, Neon URL normalization, and Vercel path restoration.
+The test suite verifies registration/login, capacity limits, CSRF-protected QR check-in, duplicate attendance/point prevention, ReportLab PDF generation and verification, role-based authorization, organization verification gating, admin category management, Neon URL normalization, and Vercel path restoration.
